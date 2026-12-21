@@ -1,27 +1,82 @@
+---
+# Jekyll front matter: lets GitHub Pages fill in the photo list below.
+---
 <!DOCTYPE html>
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Daniele Golzio</title>
     <link rel="icon" type="image/x-icon" href="favicon.ico" />
-    <link rel="stylesheet" href="styles.css" />
-    <title></title>
+    <style>
+      * { box-sizing: border-box; }
+
+      body {
+        margin: 0;
+        background: #fff;
+        color: #111;
+        font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", Helvetica, Arial, sans-serif;
+      }
+
+      header {
+        padding: 64px 24px 48px;
+        text-align: center;
+      }
+
+      h1 {
+        margin: 0;
+        font-size: 20px;
+        font-weight: 500;
+        letter-spacing: 0.02em;
+      }
+
+      main {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 24px;
+        max-width: 1400px;
+        margin: 0 auto;
+        padding: 0 24px 64px;
+      }
+
+      main a {
+        display: block;
+        aspect-ratio: 3 / 2;
+      }
+
+      main img {
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+        display: block;
+      }
+
+      @media (max-width: 900px) {
+        main { grid-template-columns: repeat(2, 1fr); gap: 16px; }
+      }
+
+      @media (max-width: 560px) {
+        header { padding: 40px 16px 32px; }
+        main { grid-template-columns: 1fr; padding: 0 16px 40px; }
+        main a { aspect-ratio: auto; }
+        main img { height: auto; }
+      }
+    </style>
   </head>
 
   <body>
-    
-    <div class="menu">
-      <p class="name">Daniele</p>
-      <p class="name">Golzio</p>
-      <a href="projects/">projects/</a>
-      <a href="archive/">archive/</a>
-      <a href="contact/">contact/</a>
-      <a href="#">home/</a>
-    </div>
+    <header>
+      <h1>Daniele Golzio</h1>
+    </header>
 
-    <div class="filler">
-      <img src="pictures/R1-01012-005A.webp" />
-    </div>
-
+    <main>
+      {%- assign photos = site.static_files | where_exp: "f", "f.path contains '/pictures/'" | sort: "path" -%}
+      {%- for photo in photos -%}
+        {%- assign ext = photo.extname | downcase -%}
+        {%- if ext == ".jpg" or ext == ".jpeg" or ext == ".png" or ext == ".webp" or ext == ".gif" or ext == ".avif" %}
+      <a href="{{ photo.path | relative_url }}"><img src="{{ photo.path | relative_url }}" alt="" loading="lazy" /></a>
+        {%- endif -%}
+      {%- endfor %}
+    </main>
   </body>
 </html>
