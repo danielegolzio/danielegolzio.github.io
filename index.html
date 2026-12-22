@@ -1,5 +1,5 @@
 ---
-# Jekyll front matter: lets GitHub Pages fill in the photo list below.
+# Jekyll front matter: lets the build fill in the photo list below.
 ---
 <!DOCTYPE html>
 <html lang="en">
@@ -30,10 +30,10 @@
         letter-spacing: 0.02em;
       }
 
+      /* Mosaic: equal-width columns, each photo keeps its own shape. */
       main {
-        display: grid;
-        grid-template-columns: repeat(3, 1fr);
-        gap: 24px;
+        columns: 3;
+        column-gap: 12px;
         max-width: 1400px;
         margin: 0 auto;
         padding: 0 24px 64px;
@@ -41,25 +41,44 @@
 
       main a {
         display: block;
-        aspect-ratio: 3 / 2;
+        margin-bottom: 12px;
+        break-inside: avoid;
       }
 
       main img {
-        width: 100%;
-        height: 100%;
-        object-fit: contain;
         display: block;
+        width: 100%;
+        height: auto;
+        background: #f2f2f2;
       }
 
       @media (max-width: 900px) {
-        main { grid-template-columns: repeat(2, 1fr); gap: 16px; }
+        main { columns: 2; }
       }
 
       @media (max-width: 560px) {
         header { padding: 40px 16px 32px; }
-        main { grid-template-columns: 1fr; padding: 0 16px 40px; }
-        main a { aspect-ratio: auto; }
-        main img { height: auto; }
+        main { columns: 1; padding: 0 16px 40px; }
+      }
+
+      /* Full-screen viewer */
+      #viewer {
+        position: fixed;
+        inset: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: rgba(255, 255, 255, 0.97);
+        cursor: zoom-out;
+        z-index: 10;
+      }
+
+      #viewer[hidden] { display: none; }
+
+      #viewer img {
+        max-width: calc(100vw - 48px);
+        max-height: calc(100vh - 48px);
+        object-fit: contain;
       }
     </style>
   </head>
@@ -70,13 +89,62 @@
     </header>
 
     <main>
-      {%- assign photos = site.static_files | where_exp: "f", "f.path contains '/pictures/'" | sort: "path" -%}
-      {%- for photo in photos -%}
-        {%- assign ext = photo.extname | downcase -%}
-        {%- if ext == ".jpg" or ext == ".jpeg" or ext == ".png" or ext == ".webp" or ext == ".gif" or ext == ".avif" %}
-      <a href="{{ photo.path | relative_url }}"><img src="{{ photo.path | relative_url }}" alt="" loading="lazy" /></a>
-        {%- endif -%}
-      {%- endfor %}
+      {%- if site.data.photos %}
+        {%- for photo in site.data.photos %}
+      <a href="{{ '/pictures/' | append: photo.file | relative_url }}"><img src="{{ '/thumbs/' | append: photo.thumb | relative_url }}" width="{{ photo.width }}" height="{{ photo.height }}" alt="" loading="lazy" decoding="async" /></a>
+        {%- endfor %}
+      {%- else %}
+        {%- comment -%} No previews (e.g. on GitHub Pages): show the originals. {%- endcomment -%}
+        {%- assign photos = site.static_files | where_exp: "f", "f.path contains '/pictures/'" | sort: "path" -%}
+        {%- for photo in photos -%}
+          {%- assign ext = photo.extname | downcase -%}
+          {%- if ext == ".jpg" or ext == ".jpeg" or ext == ".png" or ext == ".webp" or ext == ".gif" or ext == ".avif" %}
+      <a href="{{ photo.path | relative_url }}"><img src="{{ photo.path | relative_url }}" alt="" loading="lazy" decoding="async" /></a>
+          {%- endif -%}
+        {%- endfor %}
+      {%- endif %}
     </main>
+
+    <div id="viewer" hidden><img alt="" /></div>
+
+    <script>
+      const links = [...document.querySelectorAll("main a")];
+      const viewer = document.getElementById("viewer");
+      const big = viewer.querySelector("img");
+      let current = -1;
+
+      function show(i) {
+        current = (i + links.length) % links.length;
+        const link = links[current];
+        // Show the preview straight away, then swap in the full-res photo once it has loaded.
+        big.src = link.querySelector("img").src;
+        const full = new Image();
+        full.onload = () => { if (links[current] === link) big.src = full.src; };
+        full.src = link.href;
+        viewer.hidden = false;
+        document.body.style.overflow = "hidden";
+      }
+
+      function close() {
+        viewer.hidden = true;
+        document.body.style.overflow = "";
+        current = -1;
+      }
+
+      links.forEach((link, i) => link.addEventListener("click", (e) => {
+        if (e.metaKey || e.ctrlKey || e.shiftKey) return;
+        e.preventDefault();
+        show(i);
+      }));
+
+      viewer.addEventListener("click", close);
+
+      document.addEventListener("keydown", (e) => {
+        if (viewer.hidden) return;
+        if (e.key === "Escape") close();
+        if (e.key === "ArrowRight") show(current + 1);
+        if (e.key === "ArrowLeft") show(current - 1);
+      });
+    </script>
   </body>
 </html>
