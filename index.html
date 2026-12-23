@@ -30,6 +30,20 @@
         letter-spacing: 0.02em;
       }
 
+      /* The name links to YouTube: plain text until the pointer is over it. */
+      h1 a,
+      h1 a:visited,
+      h1 a:active {
+        color: inherit;
+        text-decoration: none;
+        -webkit-tap-highlight-color: transparent;
+      }
+
+      /* Only for devices with a real pointer, so a tap never leaves it blue. */
+      @media (hover: hover) {
+        h1 a:hover { color: #007aff; }
+      }
+
       /* Mosaic: equal-width columns, each photo keeps its own shape. */
       main {
         columns: 3;
@@ -85,7 +99,7 @@
 
   <body>
     <header>
-      <h1>Daniele Golzio</h1>
+      <h1><a href="https://www.youtube.com/@dan-xz5qi" target="_blank" rel="noopener">Daniele Golzio</a></h1>
     </header>
 
     <main>
